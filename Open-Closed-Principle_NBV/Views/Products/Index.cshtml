@@ -1,0 +1,102 @@
+﻿@model Open_Closed_Principle_NBV.Controllers.ProductsViewModel;
+
+@{
+    ViewData["Title"] = "Product Management";
+}
+
+<style>
+    /* Simple style to add some breathing room */
+    .filter-bar {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row g-5">
+
+        <!-- Left Column: Add Product Form -->
+        <div class="col-md-4">
+            <h2 class="mb-4">Add Product</h2>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Add" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label asp-for="NewProduct.Name" class="form-label">Name</label>
+                            <input asp-for="NewProduct.Name" class="form-control" placeholder="e.g., Laptop" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="NewProduct.Size" class="form-label">Size</label>
+                            <select asp-for="NewProduct.Size" asp-items="Html.GetEnumSelectList<Size>()" class="form-select">
+                                <option selected disabled>Select Size</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="NewProduct.Color" class="form-label">Color</label>
+                            <select asp-for="NewProduct.Color" asp-items="Html.GetEnumSelectList<Color>()" class="form-select">
+                                <option selected disabled>Select Color</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Add Product</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Product List and Filters -->
+        <div class="col-md-8">
+            <h2 class="mb-4">List of Products</h2>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Filter Form -->
+                    <form asp-action="Index" method="get" class="filter-bar">
+                        <span class="form-label">Filter by:</span>
+                        <select name="filterColor" asp-items="Html.GetEnumSelectList<Color>()" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Colors</option>
+                        </select>
+                        <select name="filterSize" asp-items="Html.GetEnumSelectList<Size>()" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Sizes</option>
+                        </select>
+                        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                    </form>
+
+                    <!-- Products Table -->
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Color</th>
+                                <th>Size</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Products.Any())
+                            {
+                                @foreach (var product in Model.Products)
+                                {
+                                    <tr>
+                                        <td>@product.Name</td>
+                                        <td>@product.Color</td>
+                                        <td>@product.Size</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No products found.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
